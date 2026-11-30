@@ -726,22 +726,22 @@ L'API est conçue pour être consommée par n'importe quel client (React, Vue, v
 
 ## Données actuelles (dernier build)
 
-- **Total** : 28 360 icônes
+- **Total** : 28 715 icônes
 - **yotopixels** : 1 319
-- **yotoicons** : 26 522
+- **yotoicons** : 26 877
 - **yoto-official** : 519
 - **Doublons inter-sources** : 45 groupes / 45 icônes marquées
-- **Doublons de contenu fusionnés** : 417 groupes / 428 icônes retirées
+- **Doublons de contenu fusionnés** : 419 groupes / 431 icônes retirées
 
 ### Catégories principales
-- `objets` : 7 649
-- `animaux` : 6 889
-- `personnages` : 6 786
-- `nature` : 2 154
-- `formes` : 1 948
-- `transport` : 1 308
-- `nourriture` : 1 049
-- `batiments` : 442
+- `objets` : 7 710
+- `animaux` : 6 982
+- `personnages` : 6 907
+- `nature` : 2 177
+- `formes` : 1 960
+- `transport` : 1 332
+- `nourriture` : 1 058
+- `batiments` : 454
 - `fetes` : 49
 - `musique` : 43
 - `activites` : 28
