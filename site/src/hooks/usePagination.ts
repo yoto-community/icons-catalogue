@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ICONS_PER_PAGE } from '../constants';
 
 interface UsePaginationProps<T> {
@@ -21,7 +21,9 @@ export function usePagination<T>({
   filteredIcons,
   initialPage = 1,
 }: UsePaginationProps<T>): UsePaginationReturn<T> {
-  const [currentPage, setCurrentPage] = useState(initialPage);
+  // Page demandée par l'utilisateur ; la page affichée est clampée ci-dessous
+  // pour qu'elle ne dépasse jamais totalPages (pas d'effet, pas de rendu en cascade).
+  const [requestedPage, setRequestedPage] = useState(initialPage);
 
   // Valeurs DÉRIVÉES (et non état + useEffect). La version précédente tenait
   // totalPages/totalFiltered dans un état initialisé à 1/0 : au premier rendu,
@@ -33,14 +35,13 @@ export function usePagination<T>({
     [totalFiltered]
   );
 
-  // Quand le résultat filtré rétrécit (totalPages diminue), ramène la page
-  // courante dans la fourchette valide. Fait dans un effet pour éviter de
-  // mettre à jour l'état pendant le rendu.
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(1);
-    }
-  }, [currentPage, totalPages]);
+  // Si le filtre rétrécit sous la page demandée, ramène l'affichage à la page 1
+  // pendant le rendu (jamais dans un effet → pas de setState dans un effet,
+  // pas de rendu en cascade).
+  const currentPage = useMemo(
+    () => Math.min(requestedPage, totalPages),
+    [requestedPage, totalPages]
+  );
 
   // Modèle « accumulation » : au lieu de remplacer la page courante, la grille
   // conserve les icônes déjà affichées et en ajoute à chaque « Charger plus ».
@@ -51,12 +52,12 @@ export function usePagination<T>({
   );
 
   const handlePageChange = useCallback((page: number) => {
-    setCurrentPage(page);
+    setRequestedPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const loadMore = useCallback(() => {
-    setCurrentPage((page) => Math.min(page + 1, totalPages));
+    setRequestedPage((page) => Math.min(page + 1, totalPages));
   }, [totalPages]);
 
   return {
@@ -66,6 +67,6 @@ export function usePagination<T>({
     totalFiltered,
     handlePageChange,
     loadMore,
-    setCurrentPage,
+    setCurrentPage: setRequestedPage,
   };
 }
