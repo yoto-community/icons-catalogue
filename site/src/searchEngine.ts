@@ -130,7 +130,13 @@ export function createSearchEngine(icons: Icon[], options: SearchEngineOptions =
     };
 
     // Transfert des données minimales puis déclenchement de la construction.
-    worker.postMessage({ type: 'build', icons: searchable });
+    try {
+      worker.postMessage({ type: 'build', icons: searchable });
+    } catch {
+      // Worker déjà terminé (ex. éliminé avant le ready) : bascule repli.
+      resolve();
+      return;
+    }
   });
 
   /** Repli : construit (une seule fois) et conserve un index sur le main thread. */

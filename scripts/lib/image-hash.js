@@ -26,10 +26,7 @@ export const IMAGE_USER_AGENT =
  * @returns {Promise<string>} Identifiant de contenu (43 caractères base64url).
  * @throws {Error} Si l'image reste indisponible après reprises.
  */
-export async function fetchImageContentId(
-  url,
-  { retries = 3, baseDelayMs = 500, timeoutMs } = {}
-) {
+export async function fetchImageContentId(url, { retries = 3, baseDelayMs = 500, timeoutMs } = {}) {
   const res = await fetchWithRetry(
     url,
     { headers: { 'User-Agent': IMAGE_USER_AGENT } },
@@ -53,7 +50,15 @@ export async function fetchImageContentId(
  * @returns {Promise<Map<string, string>>} `key` → identifiant de contenu.
  * @throws {Error} Si au moins une image échoue.
  */
-export async function hashImages(items, { concurrency = 6, minDelayMs = 50, label = 'images' } = {}) {
+export async function hashImages(
+  items,
+  {
+    concurrency = 6,
+    minDelayMs = 50,
+    label = 'images',
+    fetchImage = fetchImageContentId,
+  } = {}
+) {
   const limiter = new RateLimiter({ maxConcurrent: concurrency, minDelayMs });
   const contentIds = new Map();
   const failures = [];
@@ -63,7 +68,7 @@ export async function hashImages(items, { concurrency = 6, minDelayMs = 50, labe
     items.map((item) =>
       limiter.schedule(async () => {
         try {
-          contentIds.set(item.key, await fetchImageContentId(item.url));
+          contentIds.set(item.key, await fetchImage(item.url));
         } catch (err) {
           failures.push({ key: item.key, url: item.url, error: err.message });
         }
@@ -80,11 +85,14 @@ export async function hashImages(items, { concurrency = 6, minDelayMs = 50, labe
       .slice(0, 5)
       .map((failure) => `  - ${failure.key} (${failure.url}) : ${failure.error}`)
       .join('\n');
-    throw new Error(
+    console.warn(
       `${failures.length}/${items.length} image(s) ${label} indisponible(s) après reprises :\n` +
-        `${sample}\nAbandon : les id de contenu seraient incomplets ` +
-        "(pas d'id provisoire)."
+        `${sample}\nContinuation : seules les images disponibles reçoivent un id de contenu.`
     );
+    // Tout échec : aucune image n'a pu être hachée, le catalogue serait vide.
+    if (contentIds.size === 0 && items.length > 0) {
+      throw new Error(`Toutes les images ${label} sont indisponibles après reprises, abandon.`);
+    }
   }
 
   return contentIds;

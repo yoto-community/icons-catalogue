@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { PREFS_KEY, readPrefs, writePrefs } from '../lib/sharedStorage';
+import { PREFS_KEY, readPrefs, resolveTheme, writePrefs } from '../lib/sharedStorage';
 
 /** Préférence de thème : explicite (clair/sombre) ou alignée sur le système. */
 export type ThemePreference = 'light' | 'dark' | 'system';
@@ -10,12 +10,6 @@ export type ResolvedTheme = 'light' | 'dark';
 export const THEME_KEY = 'yoto-icons-theme';
 
 const VALID_PREFERENCES: ThemePreference[] = ['light', 'dark', 'system'];
-
-/** Résout la préférence en thème concret (P3.1). Pure et testable. */
-export function resolveTheme(preference: ThemePreference, prefersDark: boolean): ResolvedTheme {
-  if (preference === 'system') return prefersDark ? 'dark' : 'light';
-  return preference;
-}
 
 function readStoredPreference(): ThemePreference {
   if (typeof window === 'undefined') return 'system';

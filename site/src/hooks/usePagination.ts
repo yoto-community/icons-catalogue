@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ICONS_PER_PAGE } from '../constants';
 
 interface UsePaginationProps<T> {
@@ -33,17 +33,14 @@ export function usePagination<T>({
     [totalFiltered]
   );
 
-  // Si la page courante dépasse le nouveau total (filtre plus strict), on
-  // revient à la page 1. Ajustement PENDANT le rendu plutôt que dans un effet :
-  // c'est le pattern recommandé par React pour « dériver l'état d'une prop »,
-  // et il évite le rendu en cascade.
-  const [prevTotalPages, setPrevTotalPages] = useState(totalPages);
-  if (totalPages !== prevTotalPages) {
-    setPrevTotalPages(totalPages);
+  // Quand le résultat filtré rétrécit (totalPages diminue), ramène la page
+  // courante dans la fourchette valide. Fait dans un effet pour éviter de
+  // mettre à jour l'état pendant le rendu.
+  useEffect(() => {
     if (currentPage > totalPages) {
       setCurrentPage(1);
     }
-  }
+  }, [currentPage, totalPages]);
 
   // Modèle « accumulation » : au lieu de remplacer la page courante, la grille
   // conserve les icônes déjà affichées et en ajoute à chaque « Charger plus ».

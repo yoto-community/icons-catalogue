@@ -60,10 +60,12 @@ async function scrapeAllYotoicons() {
   let consecutiveEmpty = 0;
 
   const launch = (pageNum) => {
-    const promise = limiter.schedule(() => scrapePage(pageNum)).catch((err) => {
-      console.warn(`   ⚠️ Page ${pageNum} échouée: ${err.message}`);
-      return [];
-    });
+    const promise = limiter
+      .schedule(() => scrapePage(pageNum))
+      .catch((err) => {
+        console.warn(`   ⚠️ Page ${pageNum} échouée: ${err.message}`);
+        return [];
+      });
     inFlight.set(pageNum, promise);
   };
 
@@ -119,9 +121,12 @@ scrapeAllYotoicons()
       { label: 'images yotoicons', concurrency: 6, minDelayMs: 50 }
     );
     const scrapedAt = new Date().toISOString();
-    const icons = parsedIcons.map((parsed) =>
-      toNormalizedIcon(parsed, { contentId: contentIds.get(parsed.id), scrapedAt })
-    );
+    const icons = [];
+    for (const parsed of parsedIcons) {
+      const contentId = contentIds.get(parsed.id);
+      if (!contentId) continue; // image indisponible : icône ignorée, pas bloquante
+      icons.push(toNormalizedIcon(parsed, { contentId, scrapedAt }));
+    }
 
     const outputPath = path.join(__dirname, '..', 'data', 'yotoicons-icons.json');
     const dataDir = path.dirname(outputPath);
@@ -134,7 +139,7 @@ scrapeAllYotoicons()
     console.log(`📊 Total icônes: ${icons.length}`);
 
     const summary = { total: icons.length, byCategory: {}, byArtist: {}, byDownloads: {} };
-    icons.forEach(icon => {
+    icons.forEach((icon) => {
       summary.byCategory[icon.category] = (summary.byCategory[icon.category] || 0) + 1;
       summary.byArtist[icon.artist] = (summary.byArtist[icon.artist] || 0) + 1;
       summary.byDownloads[icon.downloads] = (summary.byDownloads[icon.downloads] || 0) + 1;
@@ -151,7 +156,7 @@ scrapeAllYotoicons()
     );
     console.log('📈 Résumé statistique yotoicons généré');
   })
-  .catch(err => {
+  .catch((err) => {
     console.error('❌ Erreur during scrappage yotoicons:', err.message);
     process.exit(1);
   });

@@ -84,9 +84,10 @@ scrapeYotopixels()
       rawIcons.map((icon) => ({ key: icon.id, url: icon.image_url })),
       { label: 'images yotopixels' }
     );
-    const icons = toNormalizedIcons(rawIcons, {
-      contentIdFor: (icon) => contentIds.get(icon.id),
-    });
+    const icons = toNormalizedIcons(
+      rawIcons.filter((icon) => contentIds.has(icon.id)),
+      { contentIdFor: (icon) => contentIds.get(icon.id) }
+    );
 
     const outputPath = path.join(__dirname, '..', 'data', 'yotopixels-icons.json');
     const dataDir = path.dirname(outputPath);

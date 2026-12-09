@@ -2,8 +2,8 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { PREFS_KEY } from '../lib/sharedStorage';
-import { useTheme, THEME_KEY, resolveTheme, type ThemePreference } from './useTheme';
+import { PREFS_KEY, resolveTheme } from '../lib/sharedStorage';
+import { useTheme, THEME_KEY, type ThemePreference } from './useTheme';
 
 /**
  * Stub minimal de `window.matchMedia` pour `(prefers-color-scheme: dark)`.
