@@ -1,25 +1,26 @@
 {
   "total": 1320,
   "byCategory": {
+    "personnages": 179,
     "objets": 341,
     "nourriture": 59,
     "animaux": 491,
     "fetes": 35,
-    "personnages": 178,
     "batiments": 10,
     "nature": 87,
     "activites": 15,
-    "transport": 77,
+    "transport": 76,
     "musique": 22,
     "formes": 5
   },
   "byArtist": {
+    "TinyBadger3703": 1,
     "WonderfulBear807": 2,
     "CozyZebra6254": 4,
     "GooseGang": 9,
     "sylvain": 1,
     "CozyFrog9012": 13,
     "MerryButton6219": 1,
-    "YotoPixels": 1290
+    "YotoPixels": 1289
   }
 }
